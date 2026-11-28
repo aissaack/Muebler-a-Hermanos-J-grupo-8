@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import ProductCard from './ProductCard';
+import { useCarrito } from '../context/CarritoContext';
 
 // ProductList consulta la API y muestra una tarjeta por producto.
 // También administra los estados de carga, error y lista vacía.
-function ProductList({ onAgregar }) {
+function ProductList() {
+  const { agregarAlCarrito } = useCarrito();
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -50,7 +52,7 @@ function ProductList({ onAgregar }) {
           nombre={producto.nombre}
           precio={producto.precio}
           imagenUrl={producto.imagenUrl}
-          onAgregar={() => onAgregar(producto)}
+          onAgregar={() => agregarAlCarrito(producto)}
         />
       ))}
     </section>
