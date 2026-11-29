@@ -5,7 +5,7 @@ import { useCarrito } from '../context/CarritoContext';
 // ProductList consulta la API y muestra una tarjeta por producto.
 // También administra los estados de carga, error y lista vacía.
 function ProductList() {
-  const { agregarAlCarrito } = useCarrito();
+  const { agregarAlCarrito, intento } = useCarrito();
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -45,6 +45,7 @@ function ProductList() {
 
   return (
     <section className="galeria-productos">
+      {intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
       {productos.map((producto) => (
         <ProductCard
           key={producto._id}
@@ -53,6 +54,7 @@ function ProductList() {
           precio={producto.precio}
           imagenUrl={producto.imagenUrl}
           onAgregar={() => agregarAlCarrito(producto)}
+          bloqueado={Boolean(intento)}
         />
       ))}
     </section>

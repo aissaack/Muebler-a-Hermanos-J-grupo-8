@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCarrito } from '../context/CarritoContext';
 import { useAuth } from '../AuthContext';
@@ -38,37 +38,61 @@ function generarClaveIntento() {
 
 // Carrito: muestra los productos agregados, permite eliminarlos y finalizar la compra.
 function Carrito() {
-  const { items, eliminarDelCarrito, vaciarCarrito } = useCarrito();
+  const { items, intento, eliminarDelCarrito, actualizarProductos, guardarIntento, limpiarIntento, compraConfirmada } = useCarrito();
   const { usuario, cargando, fetchAutenticado } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const [enviando, setEnviando] = useState(false);
-  // Guarda la clave de intento junto con la huella del pedido: se reutiliza al
-  // reintentar la misma solicitud y se renueva si el carrito cambia.
-  const intento = useRef(null);
+  const [actualizando, setActualizando] = useState(false);
+  const [problemas, setProblemas] = useState({});
+  const [consultaFallida, setConsultaFallida] = useState(false);
+  const [idsVerificados, setIdsVerificados] = useState('');
+  const ids = [...new Set(items.map((item) => item._id))].sort().join(',');
+
+  const consultar = useCallback(async () => {
+    if (!ids || intento) return;
+    setActualizando(true);
+    setConsultaFallida(false);
+    try {
+      const resultados = await Promise.all(ids.split(',').map(async (id) => {
+        const res = await fetch(`${API_URL}/api/productos/${id}`);
+        if (res.status === 404) return [id, null];
+        if (!res.ok) throw new Error('No se pudo actualizar el carrito');
+        return [id, await res.json()];
+      }));
+      const disponibles = Object.fromEntries(resultados);
+      setProblemas(Object.fromEntries(resultados.filter(([, producto]) => !producto)));
+      actualizarProductos(disponibles);
+      setIdsVerificados(ids);
+    } catch {
+      setConsultaFallida(true);
+    } finally {
+      setActualizando(false);
+    }
+  }, [ids, intento, actualizarProductos]);
+
+  useEffect(() => { consultar(); }, [consultar]);
 
   if (mensaje) return <p className="mensaje-exito" role="status">{mensaje}</p>;
   if (items.length === 0) return <p>El carrito está vacío.</p>;
 
   const total = items.reduce((acc, item) => acc + item.precio, 0);
 
-  const obtenerClaveIntento = (productos) => {
-    const huella = JSON.stringify(productos);
-    if (!intento.current || intento.current.huella !== huella) {
-      intento.current = { clave: generarClaveIntento(), huella };
-    }
-    return intento.current.clave;
-  };
+  const cantidades = items.reduce((mapa, item) => ({ ...mapa, [item._id]: (mapa[item._id] || 0) + 1 }), {});
+  const noDisponible = items.some((item) => problemas[item._id] === null || typeof item.stock !== 'number' || !Number.isFinite(item.stock) || item.stock < cantidades[item._id]);
+  const otroUsuario = intento && usuario && intento.usuarioId !== usuario._id;
 
   const finalizarCompra = async () => {
     if (enviando) return;
 
     // Exige inicio de sesión: un visitante va al login sin enviar el pedido.
     if (!usuario) {
-      navigate('/login');
+      navigate('/login', { state: { from: { pathname: '/carrito', search: '' } } });
       return;
     }
+
+    if (otroUsuario || (!intento && (actualizando || consultaFallida || noDisponible || idsVerificados !== ids))) return;
 
     setError(null);
 
@@ -91,21 +115,24 @@ function Carrito() {
       mapa.get(item._id).cantidad += 1;
     }
 
-    if (precioInvalido) {
+    if (!intento && precioInvalido) {
       setError('El precio de uno o más productos no es válido');
       return;
     }
 
     setEnviando(true);
 
+    const solicitud = intento || { usuarioId: usuario._id, clave: generarClaveIntento(), cuerpo: JSON.stringify({ productos }) };
+    if (!intento) guardarIntento(solicitud);
+
     try {
       const res = await fetchAutenticado(`${API_URL}/api/pedidos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Idempotency-Key': obtenerClaveIntento(productos),
+          'Idempotency-Key': solicitud.clave,
         },
-        body: JSON.stringify({ productos }),
+        body: solicitud.cuerpo,
       });
 
       const data = await res.json().catch(() => ({}));
@@ -113,16 +140,21 @@ function Carrito() {
       if (!res.ok) {
         const err = new Error(data.message || data.error || 'No se pudo finalizar la compra');
         err.codigo = data.codigo;
+        err.status = res.status;
         throw err;
       }
 
+      if (res.status !== 201) throw new Error('No se pudo confirmar el resultado del pedido');
+
       // Vacía el carrito únicamente si el pedido se guardó correctamente.
-      intento.current = null;
-      vaciarCarrito();
+      compraConfirmada();
       setMensaje('¡Pedido realizado con éxito!');
     } catch (err) {
       // Ante un cambio de precio se pide una nueva confirmación con otra clave.
-      if (err.codigo === 'PRECIO_CAMBIADO') intento.current = null;
+      if (err.status === 400 || err.status === 409) {
+        setIdsVerificados('');
+        limpiarIntento();
+      }
       setError(err.message);
     } finally {
       setEnviando(false);
@@ -137,7 +169,10 @@ function Carrito() {
           <li key={`${item._id}-${index}`} className="carrito-item">
             <span>{item.nombre}</span>
             <span>${item.precio.toLocaleString('es-AR')}</span>
-            <button className="boton" onClick={() => eliminarDelCarrito(index)}>Eliminar</button>
+            {problemas[item._id] === null && <span>Producto no disponible.</span>}
+            {problemas[item._id] !== null && (typeof item.stock !== 'number' || !Number.isFinite(item.stock)) && <span>Stock no informado.</span>}
+            {typeof item.stock === 'number' && Number.isFinite(item.stock) && item.stock < cantidades[item._id] && <span>Stock insuficiente.</span>}
+            <button className="boton" onClick={() => eliminarDelCarrito(index)} disabled={Boolean(intento)}>Eliminar</button>
           </li>
         ))}
       </ul>
@@ -146,9 +181,13 @@ function Carrito() {
       </p>
 
       {error && <p role="alert">{error}</p>}
+      {consultaFallida && <p role="alert">No se pudo actualizar el carrito. Intentá nuevamente.</p>}
+      {otroUsuario && <p role="alert">Hay un pedido pendiente de otra cuenta. Iniciá sesión con la cuenta que lo envió para resolverlo.</p>}
+      {intento && !otroUsuario && <p>Hay un pedido pendiente de confirmación. Reintentá la misma solicitud para conocer su resultado.</p>}
+      {!intento && <button type="button" className="boton" onClick={consultar} disabled={actualizando}>{actualizando ? 'Actualizando...' : 'Actualizar carrito'}</button>}
 
-      <button className="boton" onClick={finalizarCompra} disabled={enviando || cargando}>
-        {enviando ? 'Enviando...' : 'Finalizar compra'}
+      <button className="boton" onClick={finalizarCompra} disabled={enviando || cargando || Boolean(otroUsuario) || (!intento && (actualizando || consultaFallida || noDisponible || idsVerificados !== ids))}>
+        {enviando ? 'Enviando...' : intento ? 'Reintentar pedido' : 'Finalizar compra'}
       </button>
     </section>
   );
