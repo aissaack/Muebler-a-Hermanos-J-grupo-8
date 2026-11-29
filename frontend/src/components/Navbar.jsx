@@ -27,6 +27,13 @@ function Navbar() {
           <li>
             <Link className="link-nav" to="/contacto">Contacto</Link>
           </li>
+          {/* NUEVO: estos dos links aparecen solo si hay sesión iniciada. */}
+          {usuario && <li>
+            <Link className="link-nav" to="/perfil">Mi perfil</Link>
+          </li>}
+          {usuario && <li>
+            <Link className="link-nav" to="/mis-pedidos">Mis pedidos</Link>
+          </li>}
           {/* Acceso al formulario de alta de productos (ruta /admin/crear-producto). */}
           {usuario?.rol === 'admin' && <li>
             <Link className="link-nav" to="/admin/crear-producto">Crear producto</Link>
