@@ -1,0 +1,36 @@
+/* =========================================================
+    VARIABLES
+    Paleta del manual de marca de Hermanos Jota y medidas comunes.
+   ========================================================= */
+
+:root {
+    /* Colores de marca */
+    --color-marca: #a0522d;          /* Siena Tostado: marca, títulos, botones */
+    --color-marca-hover: #86421f;
+    --color-salvia: #87a96b;         /* Verde Salvia: acento secundario */
+    --color-salvia-claro: #e7efe0;
+    --color-salvia-oscuro: #4a6337;
+    --color-alabastro: #f5e6d3;      /* Alabastro Cálido: fondos */
+    --color-oro: #d4a437;            /* Vara de Oro: detalles */
+    --color-rosa: #c47a6d;           /* Rosa Polvoriento: errores */
+    --color-rosa-claro: #f8e5e1;
+    --color-error: #8a2f22;
+
+    /* Colores de interfaz */
+    --color-oscuro: #3a3028;         /* header, footer y texto principal */
+    --color-fondo: #fbf6f0;
+    --color-superficie: #ffffff;
+    --color-texto: #3a3028;
+    --color-texto-secundario: #6b5d52;
+    --color-borde: #e6d9ca;
+
+    /* Tipografías (se cargan en index.html) */
+    --fuente-titulos: "Playfair Display", Georgia, "Times New Roman", serif;
+    --fuente-texto: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    --sombra-suave: 0 2px 8px rgba(58, 48, 40, 0.08);
+    --sombra-hover: 0 10px 24px rgba(58, 48, 40, 0.14);
+
+    --radio: 10px;
+    --ancho-maximo: 1200px;
+}

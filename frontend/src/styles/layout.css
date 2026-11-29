@@ -1,0 +1,157 @@
+/* =========================================================
+    LAYOUT
+    Header con la navegación, contenido principal y footer.
+    Mobile first: la base es para celular y los @media agregan
+    los cambios para pantallas más anchas.
+   ========================================================= */
+
+header {
+    background-color: var(--color-oscuro);
+    color: #fff;
+    box-shadow: var(--sombra-suave);
+}
+
+header nav {
+    max-width: var(--ancho-maximo);
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+}
+
+header h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+}
+
+header h1 a {
+    color: var(--color-alabastro);
+    text-decoration: none;
+}
+
+header h1 a:hover {
+    color: #fff;
+}
+
+/* En celular los enlaces pasan a una segunda fila, debajo de la marca y el carrito. */
+header nav ul {
+    order: 3;
+    width: 100%;
+    list-style: none;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+}
+
+/* Enlaces del menú y botón "Cerrar sesión" (comparten la clase link-nav). */
+.link-nav {
+    background: none;
+    border: none;
+    padding: 0.25rem 0;
+    border-bottom: 2px solid transparent;
+
+    color: var(--color-alabastro);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.link-nav:hover {
+    color: var(--color-oro);
+}
+
+/* NavLink agrega la clase "active" al enlace de la página actual. */
+.link-nav.active {
+    color: var(--color-oro);
+    border-bottom-color: var(--color-oro);
+}
+
+.carrito-boton {
+    white-space: nowrap;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+}
+
+/* En celular la marca y el carrito no entran en una fila: se centran uno debajo del otro. */
+@media (max-width: 539px) {
+    header nav {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+@media (min-width: 960px) {
+    .carrito-boton {
+        padding: 0.65rem 1.1rem;
+        font-size: 0.95rem;
+    }
+
+    /* En escritorio el header acompaña el scroll; en celular no, para no tapar contenido. */
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    header nav {
+        padding: 1rem 2rem;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    header nav ul {
+        order: 0;
+        width: auto;
+        gap: 1.75rem;
+    }
+}
+
+
+/* =========================================================
+    CONTENIDO PRINCIPAL
+   ========================================================= */
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--ancho-maximo);
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+@media (min-width: 768px) {
+    main {
+        padding: 2.5rem 2rem 4rem;
+    }
+}
+
+
+/* =========================================================
+    FOOTER
+   ========================================================= */
+
+footer {
+    background-color: var(--color-oscuro);
+    color: var(--color-alabastro);
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.9rem;
+}
+
+.footer-marca {
+    font-family: var(--fuente-titulos);
+    font-size: 1.15rem;
+    color: #fff;
+    margin-bottom: 0.25rem;
+}

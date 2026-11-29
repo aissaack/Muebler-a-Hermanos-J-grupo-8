@@ -1,0 +1,57 @@
+/* =========================================================
+    INICIO (Home)
+   ========================================================= */
+
+/* Bloque principal con foto de fondo; el degradado oscuro asegura que el texto se lea. */
+.inicio-hero {
+    padding: 3.5rem 1.25rem;
+    border-radius: var(--radio);
+    text-align: center;
+    color: #fff;
+    background:
+        linear-gradient(rgba(58, 48, 40, 0.72), rgba(58, 48, 40, 0.72)),
+        url("/images/sofa-patagonia.jpg") center / cover;
+}
+
+.inicio-hero h2 {
+    color: var(--color-alabastro);
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+}
+
+.inicio-descripcion {
+    max-width: 600px;
+    margin: 0 auto 1.75rem;
+    font-size: 1.05rem;
+}
+
+/* Grilla de destacados: se adapta al ancho y pasa a una columna en pantallas angostas. */
+.inicio-destacados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.inicio-destacados article {
+    padding: 1.25rem 1.5rem;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-top: 4px solid var(--color-salvia);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-suave);
+}
+
+.inicio-destacados h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+}
+
+.inicio-destacados p {
+    color: var(--color-texto-secundario);
+}
+
+@media (min-width: 768px) {
+    .inicio-hero {
+        padding: 5rem 2rem;
+    }
+}

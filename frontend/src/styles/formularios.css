@@ -1,0 +1,83 @@
+/* =========================================================
+    FORMULARIOS
+    Contacto, login, registro y alta/edición de productos
+    usan la misma estructura: section.contacto-form > h2 + form + enlace.
+   ========================================================= */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+label {
+    font-weight: 600;
+    color: var(--color-oscuro);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--color-texto);
+    background-color: #fff;
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--color-marca);
+    box-shadow: 0 0 0 3px rgba(160, 82, 45, 0.15);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.contacto-form {
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.contacto-form form {
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    text-align: left;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-suave);
+}
+
+.contacto-form button {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.85rem;
+    font-size: 1rem;
+}
+
+/* Confirmación del formulario de contacto. */
+.contacto-form [role="status"] {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--color-salvia);
+    border-radius: 6px;
+    background-color: var(--color-salvia-claro);
+    color: var(--color-salvia-oscuro);
+    text-align: left;
+}
+
+@media (min-width: 768px) {
+    .contacto-form form {
+        padding: 2rem;
+    }
+}

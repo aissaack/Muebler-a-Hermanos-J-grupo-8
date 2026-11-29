@@ -1,0 +1,67 @@
+/* =========================================================
+    BOTONES
+    .boton se usa tanto en <button> como en <Link>.
+   ========================================================= */
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+
+    padding: 0.65rem 1.1rem;
+    border: 2px solid var(--color-marca);
+    border-radius: 8px;
+
+    background-color: var(--color-marca);
+    color: #fff;
+
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.boton:hover {
+    background-color: var(--color-marca-hover);
+    border-color: var(--color-marca-hover);
+    color: #fff;
+}
+
+.boton:active {
+    transform: scale(0.98);
+}
+
+.boton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Variante con borde: acciones secundarias (ver detalle, editar, quitar del carrito). */
+.boton-secundario {
+    background-color: transparent;
+    color: var(--color-marca);
+}
+
+.boton-secundario:hover {
+    background-color: var(--color-marca);
+    color: #fff;
+}
+
+/* Variante para acciones destructivas (eliminar un producto). */
+.boton-peligro {
+    background-color: var(--color-error);
+    border-color: var(--color-error);
+}
+
+.boton-peligro:hover {
+    background-color: #6e2419;
+    border-color: #6e2419;
+}

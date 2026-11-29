@@ -1,6 +1,6 @@
 // frontend/src/components/Navbar.jsx
 
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 
 // Barra de navegación: permite acceder a las páginas y consultar el carrito.
@@ -13,24 +13,46 @@ function Navbar({ items }) {
   return (
     <header>
       <nav>
-        <h1>Mueblería Hermanos Jota</h1>
+        {/* La marca también lleva al inicio. */}
+        <h1>
+          <Link to="/">Mueblería Hermanos Jota</Link>
+        </h1>
 
-        {/* Link cambia de ruta sin recargar toda la página. */}
+        {/* NavLink funciona como Link (cambia de ruta sin recargar)
+            y además agrega la clase "active" al enlace de la página actual. */}
         <ul>
           <li>
-            <Link className="link-nav" to="/">Inicio</Link>
+            {/* end: "Inicio" solo queda activo en "/", no en todas las rutas. */}
+            <NavLink className="link-nav" to="/" end>Inicio</NavLink>
           </li>
           <li>
-            <Link className="link-nav" to="/productos">Productos</Link>
+            <NavLink className="link-nav" to="/productos">Productos</NavLink>
           </li>
           <li>
-            <Link className="link-nav" to="/contacto">Contacto</Link>
+            <NavLink className="link-nav" to="/contacto">Contacto</NavLink>
           </li>
           {/* Acceso al formulario de alta de productos (ruta /admin/crear-producto). */}
-          {usuario?.rol === 'admin' && <li>
-            <Link className="link-nav" to="/admin/crear-producto">Crear producto</Link>
-          </li>}
-          {usuario ? <li><button type="button" onClick={cerrarSesion}>Cerrar sesión ({usuario.nombre})</button></li> : <><li><Link className="link-nav" to="/login">Ingresar</Link></li><li><Link className="link-nav" to="/registro">Crear cuenta</Link></li></>}
+          {usuario?.rol === 'admin' && (
+            <li>
+              <NavLink className="link-nav" to="/admin/crear-producto">Crear producto</NavLink>
+            </li>
+          )}
+          {usuario ? (
+            <li>
+              <button type="button" className="link-nav" onClick={cerrarSesion}>
+                Cerrar sesión ({usuario.nombre})
+              </button>
+            </li>
+          ) : (
+            <>
+              <li>
+                <NavLink className="link-nav" to="/login">Ingresar</NavLink>
+              </li>
+              <li>
+                <NavLink className="link-nav" to="/registro">Crear cuenta</NavLink>
+              </li>
+            </>
+          )}
         </ul>
 
         {/* Muestra la cantidad de productos y el importe total del carrito. */}

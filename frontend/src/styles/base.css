@@ -1,0 +1,108 @@
+/* =========================================================
+    BASE
+    Reset, tipografía, enlaces y mensajes comunes a todas las páginas.
+   ========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* El contenido ocupa al menos el alto de la ventana: así el footer
+   queda abajo aunque la página tenga poco contenido (carrito vacío, login). */
+html,
+body,
+#root {
+    min-height: 100vh;
+}
+
+body,
+#root {
+    display: flex;
+    flex-direction: column;
+}
+
+#root {
+    flex: 1;
+}
+
+body {
+    font-family: var(--fuente-texto);
+    line-height: 1.6;
+    color: var(--color-texto);
+    background-color: var(--color-fondo);
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--fuente-titulos);
+    color: var(--color-marca);
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin-bottom: 1rem;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+a {
+    color: var(--color-marca);
+}
+
+a:hover {
+    color: var(--color-marca-hover);
+}
+
+/* Foco visible para quien navega con teclado. */
+:focus-visible {
+    outline: 3px solid var(--color-oro);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+    MENSAJES
+   ========================================================= */
+
+/* Errores de formularios, permisos y acciones fallidas. */
+[role="alert"] {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-rosa);
+    border-left-width: 4px;
+    border-radius: 6px;
+    background-color: var(--color-rosa-claro);
+    color: var(--color-error);
+    font-weight: 500;
+}
+
+/* Textos de estado: "Cargando...", "No hay productos", etc. */
+.estado {
+    padding: 2rem 0;
+    text-align: center;
+    color: var(--color-texto-secundario);
+}
+
+/* Aviso de éxito: queda fijo en la parte inferior de la pantalla,
+   fuera del flujo de la página, para no interferir con la grilla de productos. */
+.mensaje-exito {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000; /* por encima del resto del contenido */
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    background-color: var(--color-salvia-oscuro);
+    color: #fff;
+    font-weight: 500;
+    box-shadow: var(--sombra-hover);
+}

@@ -1,30 +1,41 @@
 import { Link } from 'react-router-dom';
 
 // ProductCard presenta los datos de un producto.
-// Recibe el identificador, los datos visibles y la función del carrito.
-function ProductCard({ id, nombre, precio, imagenUrl, onAgregar }) {
+// Recibe el identificador, los datos visibles (categoria es el nombre, opcional)
+// y la función del carrito.
+function ProductCard({ id, nombre, precio, imagenUrl, categoria, onAgregar }) {
   return (
     <article className="product-card">
-      <img src={imagenUrl} alt={nombre} />
+      {/* La imagen es opcional al crear un producto: sin imagen se muestra un recuadro. */}
+      {imagenUrl ? (
+        <img src={imagenUrl} alt={nombre} loading="lazy" />
+      ) : (
+        <div className="sin-imagen">Sin imagen</div>
+      )}
 
-      <h3>{nombre}</h3>
+      <div className="product-card-cuerpo">
+        {categoria && <span className="etiqueta-categoria">{categoria}</span>}
 
-      <p>
-        {precio !== undefined
-          ? `$${precio.toLocaleString('es-AR')}`
-          : 'Consultar precio'}
-      </p>
+        <h3>{nombre}</h3>
 
-      {/* Permite acceder al detalle del producto seleccionado. */}
+        <p className="precio">
+          {precio !== undefined
+            ? `$${precio.toLocaleString('es-AR')}`
+            : 'Consultar precio'}
+        </p>
 
-      <Link className="detalle-link" to={`/productos/${id}`}>
-        Ver detalle
-      </Link>
+        <div className="product-card-acciones">
+          {/* Permite acceder al detalle del producto seleccionado. */}
+          <Link className="boton boton-secundario" to={`/productos/${id}`}>
+            Ver detalle
+          </Link>
 
-      {/* El botón conserva la funcionalidad del carrito. */}
-      <button className="boton" onClick={onAgregar}>
-        Agregar al carrito
-      </button>
+          {/* El botón conserva la funcionalidad del carrito. */}
+          <button className="boton" onClick={onAgregar}>
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
     </article>
   );
 }

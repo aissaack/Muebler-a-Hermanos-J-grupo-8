@@ -1,0 +1,57 @@
+/* =========================================================
+    CARRITO
+   ========================================================= */
+
+.carrito-detalle,
+.carrito-vacio {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.carrito-detalle ul {
+    list-style: none;
+    padding: 0 1.25rem;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-suave);
+}
+
+/* Nombre y precio en la primera fila; en pantallas anchas, todo en una sola fila. */
+.carrito-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.carrito-item:last-child {
+    border-bottom: none;
+}
+
+.carrito-item span:first-child {
+    flex: 1;
+    font-weight: 500;
+}
+
+.carrito-item span:nth-child(2) {
+    color: var(--color-marca);
+    font-weight: 700;
+}
+
+.carrito-total {
+    margin-top: 1.25rem;
+    font-size: 1.3rem;
+    text-align: right;
+}
+
+.carrito-vacio {
+    text-align: center;
+}
+
+.carrito-vacio p {
+    margin-bottom: 1.5rem;
+    color: var(--color-texto-secundario);
+}

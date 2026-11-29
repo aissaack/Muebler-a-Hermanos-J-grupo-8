@@ -5,7 +5,8 @@ import { useAuth } from '../AuthContext';
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 // ProductDetail obtiene el ID de la URL y consulta el producto correspondiente.
-function ProductDetail() {
+// Recibe onAgregar (desde App) para sumar el producto al carrito.
+function ProductDetail({ onAgregar }) {
   const { usuario, fetchAutenticado } = useAuth();
   // Extrae el parámetro definido en la ruta /productos/:id (es el _id del producto).
   const { id } = useParams();
@@ -67,55 +68,76 @@ function ProductDetail() {
   }, [id]);
 
   // Estados de carga y error.
-  if (loading) return <p>Cargando producto...</p>;
+  if (loading) return <p className="estado">Cargando producto...</p>;
 
   if (error) {
     return (
-      <section>
+      <section className="estado">
         <p>{error}</p>
-        <Link to="/productos">Volver al catálogo</Link>
+        <Link className="volver-link" to="/productos">← Volver al catálogo</Link>
       </section>
     );
   }
 
   // Evita intentar mostrar datos si la respuesta está vacía.
   if (!producto) {
-    return <p>Producto no encontrado.</p>;
+    return <p className="estado">Producto no encontrado.</p>;
   }
 
   return (
     <article className="product-detail">
-      <img src={producto.imagenUrl} alt={producto.nombre} />
-
-            <h2>{producto.nombre}</h2>
-
-      {/* La descripción se muestra solo si el producto tiene una. */}
-      {producto.descripcion && <p>{producto.descripcion}</p>}
-
-      <p>
-        {producto.precio !== undefined
-          ? `$${producto.precio.toLocaleString('es-AR')}`
-          : 'Consultar precio'}
-      </p>
-
-      {/* El stock es opcional: se muestra solo si el producto lo tiene cargado. */}
-      {producto.stock !== undefined && producto.stock !== null && (
-        <p>Stock disponible: {producto.stock}</p>
+      {producto.imagenUrl ? (
+        <img src={producto.imagenUrl} alt={producto.nombre} />
+      ) : (
+        <div className="sin-imagen">Sin imagen</div>
       )}
 
-      {/* Acciones de administración: editar (PUT) y eliminar (DELETE). */}
-      {usuario?.rol === 'admin' && <p>
-        <Link className="boton" to={`/admin/editar-producto/${producto._id}`}>
-          Editar
-        </Link>{' '}
-        <button className="boton" onClick={eliminarProducto}>
-          Eliminar
-        </button>
-      </p>}
+      <div className="detalle-info">
+        {/* La categoría llega poblada desde la API ({ _id, nombre }) y es opcional. */}
+        {producto.categoria?.nombre && (
+          <span className="etiqueta-categoria">{producto.categoria.nombre}</span>
+        )}
 
-      {errorEliminar && <p role="alert">Error: {errorEliminar}</p>}
+        <h2>{producto.nombre}</h2>
 
-      <Link to="/productos">Volver al catálogo</Link>
+        <p className="precio">
+          {producto.precio !== undefined
+            ? `$${producto.precio.toLocaleString('es-AR')}`
+            : 'Consultar precio'}
+        </p>
+
+        {/* La descripción se muestra solo si el producto tiene una. */}
+        {producto.descripcion && (
+          <p className="detalle-descripcion">{producto.descripcion}</p>
+        )}
+
+        {/* El stock es opcional: se muestra solo si el producto lo tiene cargado. */}
+        {producto.stock !== undefined && producto.stock !== null && (
+          <p className="detalle-stock">Stock disponible: {producto.stock}</p>
+        )}
+
+        <div className="detalle-acciones">
+          <button className="boton" onClick={() => onAgregar(producto)}>
+            Agregar al carrito
+          </button>
+
+          {/* Acciones de administración: editar (PUT) y eliminar (DELETE). */}
+          {usuario?.rol === 'admin' && (
+            <>
+              <Link className="boton boton-secundario" to={`/admin/editar-producto/${producto._id}`}>
+                Editar
+              </Link>
+              <button className="boton boton-peligro" onClick={eliminarProducto}>
+                Eliminar
+              </button>
+            </>
+          )}
+        </div>
+
+        {errorEliminar && <p role="alert">Error: {errorEliminar}</p>}
+
+        <Link className="volver-link" to="/productos">← Volver al catálogo</Link>
+      </div>
     </article>
   );
 }
