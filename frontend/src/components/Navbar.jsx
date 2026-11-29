@@ -2,11 +2,12 @@
 
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
+import { useCarrito } from '../context/CarritoContext';
 
 // Barra de navegación: permite acceder a las páginas y consultar el carrito.
-// Recibe items, el array con los productos agregados al carrito.
-function Navbar({ items }) {
+function Navbar() {
   const { usuario, cerrarSesion } = useAuth();
+  const { items } = useCarrito();
   // Suma los precios de todos los productos del carrito.
   const total = items.reduce((acc, item) => acc + item.precio, 0);
 

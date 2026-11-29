@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 
 
 // Componentes de React Router para gestionar la navegación.
@@ -68,24 +68,11 @@ function MensajeExito() {
 }
 
 function App() {
-  // Guarda los productos agregados al carrito durante la sesión.
-  const [carrito, setCarrito] = useState([]);
-
-  // Agrega un producto al carrito sin modificar el estado anterior.
-  const agregarAlCarrito = (producto) => {
-    setCarrito((actual) => [...actual, producto]);
-  };
-
-  // Elimina del carrito el producto ubicado en la posición indicada.
-  const eliminarDelCarrito = (indice) => {
-    setCarrito((actual) => actual.filter((_, i) => i !== indice));
-  };
-
   return (
     // BrowserRouter habilita la navegación mediante las URLs del navegador.
     <BrowserRouter>
       {/* La barra de navegación está presente en todas las páginas. */}
-      <Navbar items={carrito} />
+      <Navbar />
 
       <main>
         <MensajeExito />
@@ -100,20 +87,20 @@ function App() {
           {/* Ruta 2: catálogo con todos los productos disponibles. */}
           <Route
             path="/productos"
-            element={<ProductList onAgregar={agregarAlCarrito} />}
+            element={<ProductList />}
           />
 
           {/* Ruta 3: detalle de un producto identificado por su _id. */}
           <Route
             path="/productos/:id"
-            element={<ProductDetail onAgregar={agregarAlCarrito} />}
+            element={<ProductDetail />}
           />
 
           {/* Ruta 4: carrito con los productos seleccionados. */}
           <Route
             path="/carrito"
             element={
-              <Carrito items={carrito} onEliminar={eliminarDelCarrito} />
+              <Carrito />
             }
           />
 
