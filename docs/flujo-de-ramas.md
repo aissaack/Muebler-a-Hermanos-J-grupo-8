@@ -54,3 +54,4 @@ Las siguientes ramas estaban integradas en el historial de `develop` y fueron el
 - `feat/ai-agents` fue integrada en `develop` y eliminada localmente y en el remoto. Ambas ramas coincidían en el commit `51df949` antes de la eliminación.
 - `docs/contrato-pedidos` fue integrada en `develop` y eliminada localmente y en el remoto. Ambas ramas coincidían en el commit `c339f57` antes de la eliminación.
 - `test/carrito-pedidos` fue incorporada en `feature/carrito-pedidos` y eliminada localmente y en el remoto. Ambas ramas coincidían en el commit `07952ac` antes de la eliminación; su integración en `develop` sigue pendiente.
+- `feature/carrito-compra` fue integrada en `feature/carrito-pedidos` y eliminada del remoto; no existía una rama local con ese nombre. Su último commit integrado fue `2f92ee7`; la integración de `feature/carrito-pedidos` en `develop` sigue pendiente.
