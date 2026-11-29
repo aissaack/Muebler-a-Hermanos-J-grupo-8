@@ -13,8 +13,12 @@ export function CarritoProvider({ children }) {
         setItems((actual) => actual.filter((_, i) => i !== indice));
     };
 
+    const vaciarCarrito = () => {
+        setItems([]);
+    };
+
     return (
-        <CarritoContext.Provider value={{ items, agregarAlCarrito, eliminarDelCarrito }}>
+        <CarritoContext.Provider value={{ items, agregarAlCarrito, eliminarDelCarrito, vaciarCarrito }}>
         {children}
         </CarritoContext.Provider>
     );
