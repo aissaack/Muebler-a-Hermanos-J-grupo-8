@@ -180,7 +180,7 @@ function ProductList() {
 
           {categorias.filter((cat) => {
             const nombre = cat.nombre?.trim() || '';
-            return nombre.toLowerCase() !== 'guardado' && !/^prueba\s+\d+$/i.test(nombre);
+            return !/^prueba\s+\d+$/i.test(nombre);
           }).map((cat) => (
             <button
               key={cat._id}

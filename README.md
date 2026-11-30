@@ -47,7 +47,7 @@ Se necesitan Node.js 24, npm y una base MongoDB de desarrollo con soporte para t
 
 El backend usa `http://localhost:3000` y Vite normalmente usa `http://localhost:5173`. En local, Vite redirige `/api` al backend.
 
-**Seed opcional:** `npm run seed`, desde `backend`, elimina todos los productos y categorías de la base conectada antes de cargar datos de ejemplo. Usalo solo cuando se quiera reiniciar una base de desarrollo. Crea Sillas, Mesas, Sillones y Guardado; si se necesita **Otros**, hay que crearla nuevamente. No ejecutes `seed:prod` como parte de la instalación o las pruebas.
+**Seed opcional:** `npm run seed`, desde `backend`, elimina todos los productos y categorías de la base conectada antes de cargar datos de ejemplo. Usalo solo cuando se quiera reiniciar una base de desarrollo. Crea Sillas, Mesas, Sillones, Guardado y Otros. No ejecutes `seed:prod` como parte de la instalación o las pruebas.
 
 ## Variables de entorno
 

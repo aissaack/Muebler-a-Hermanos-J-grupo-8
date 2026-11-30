@@ -27,7 +27,7 @@ async function preparar(page, autenticado = true) {
     }
     if (url.pathname === '/api/usuarios/perfil') return cuenta ? route.fulfill({ json: cuenta }) : route.fulfill({ status: 401, json: {} });
     if (url.pathname === '/api/categorias') return route.fulfill({ json: [silla.categoria, armario.categoria] });
-    if (url.pathname === '/api/productos') return route.fulfill({ json: [silla, armario] });
+    if (url.pathname === '/api/productos') return route.fulfill({ json: [silla, armario].filter((producto) => !url.searchParams.has('categoria') || producto.categoria._id === url.searchParams.get('categoria')) });
     if (url.pathname === `/api/productos/${silla._id}`) return route.fulfill({ json: silla });
     if (url.pathname === '/api/pedidos') return route.fulfill({ json: [
       { _id: 'pedido-1', estado: 'pendiente', createdAt: '2026-01-01T12:00:00Z', productos: [{ nombre: silla.nombre, cantidad: 1 }], totalCentavos: 10000 },
@@ -46,11 +46,13 @@ async function preparar(page, autenticado = true) {
   });
 }
 
-test('favoritos se guardan por cuenta y Guardado permanece en Todos', async ({ page }) => {
+test('Guardado filtra productos y favoritos se guardan por cuenta', async ({ page }) => {
   await preparar(page);
   await page.goto('/productos');
   await expect(page.getByText(armario.nombre)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Guardado', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Guardado', exact: true }).click();
+  await expect(page.getByText(armario.nombre)).toBeVisible();
+  await expect(page.getByText(silla.nombre)).toHaveCount(0);
   await page.getByRole('button', { name: 'Favoritos', exact: true }).click();
   await expect(page.getByText('Todavía no tenés productos favoritos.')).toBeVisible();
   await page.getByRole('button', { name: 'Todos', exact: true }).click();

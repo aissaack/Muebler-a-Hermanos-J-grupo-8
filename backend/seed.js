@@ -47,7 +47,7 @@ const seed = async () => {
     console.log('Productos anteriores eliminados');
     await Categoria.deleteMany({});
     const categorias = await Categoria.insertMany(
-        ['Sillas', 'Mesas', 'Sillones', 'Guardado'].map(nombre => ({ nombre }))
+        ['Sillas', 'Mesas', 'Sillones', 'Guardado', 'Otros'].map(nombre => ({ nombre }))
     );
     const categoriasPorNombre = new Map(categorias.map(categoria => [categoria.nombre, categoria._id]));
 
