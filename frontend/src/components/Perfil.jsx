@@ -14,21 +14,20 @@ export default function Perfil() {
   };
 
   return (
-    <section className="contacto-form">
+    <section className="cuenta perfil">
       <h2>Mi perfil</h2>
 
       {/* Datos de la cuenta que devuelve el servidor. */}
-      <dl>
-        <dt>Nombre</dt>
-        <dd>{usuario.nombre}</dd>
-        <dt>Email</dt>
-        <dd>{usuario.email}</dd>
-        <dt>Tipo de cuenta</dt>
-        <dd>{usuario.rol === 'admin' ? 'Administrador' : 'Cliente'}</dd>
+      <dl className="perfil-datos">
+        <div><dt>Nombre</dt><dd>{usuario.nombre}</dd></div>
+        <div><dt>Email</dt><dd>{usuario.email}</dd></div>
+        <div><dt>Tipo de cuenta</dt><dd>{usuario.rol === 'admin' ? 'Administrador' : 'Cliente'}</dd></div>
       </dl>
 
-      <Link to="/mis-pedidos">Ver mis pedidos</Link>
-      <button className="boton" onClick={salir}>Cerrar sesión</button>
+      <div className="perfil-acciones">
+        <Link className="boton boton-secundario" to="/mis-pedidos">Ver mis pedidos</Link>
+        <button className="boton" onClick={salir}>Cerrar sesión</button>
+      </div>
     </section>
   );
 }

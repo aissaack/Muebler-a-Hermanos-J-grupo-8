@@ -32,7 +32,7 @@ function MisPedidos() {
   }, [fetchAutenticado]);
 
   return (
-    <section>
+    <section className="cuenta pedidos">
       <h2>Mis pedidos</h2>
 
       {cargando && <p>Cargando pedidos...</p>}
@@ -43,22 +43,23 @@ function MisPedidos() {
       )}
 
       {!cargando && !error && pedidos.length > 0 && (
-        <ul>
+        <ul className="pedidos-lista">
           {pedidos.map((pedido) => (
-            <li key={pedido._id}>
-              <p>
-                <strong>Pedido #{pedido._id}</strong>
-                {pedido.estado && ` — ${pedido.estado}`}
-                {pedido.createdAt && ` (${new Date(pedido.createdAt).toLocaleDateString('es-AR')})`}
-              </p>
-              <ul>
+            <li className="pedido-tarjeta" key={pedido._id}>
+              <div className="pedido-encabezado">
+                <h3>Pedido #{pedido._id}</h3>
+                {pedido.estado && <span className="pedido-estado">{pedido.estado}</span>}
+              </div>
+              {pedido.createdAt && <p className="pedido-fecha">Fecha: {new Date(pedido.createdAt).toLocaleDateString('es-AR')}</p>}
+              <h4>Productos</h4>
+              <ul className="pedido-productos">
                 {pedido.productos?.map((item, i) => (
                   <li key={`${item.producto?._id || item.producto || i}-${i}`}>
                     {item.nombre || item.producto?.nombre || 'Producto'} × {item.cantidad}
                   </li>
                 ))}
               </ul>
-              <p>
+              <p className="pedido-total">
                 <strong>
                   Total: $
                   {(pedido.totalCentavos !== undefined

@@ -76,17 +76,16 @@ header nav ul {
 }
 
 .carrito-boton {
+    margin-left: auto;
     white-space: nowrap;
     padding: 0.4rem 0.85rem;
     font-size: 0.85rem;
 }
 
-/* En celular la marca y el carrito no entran en una fila: se centran uno debajo del otro. */
+/* En pantallas estrechas el carrito queda accesible en el extremo derecho. */
 @media (max-width: 539px) {
-    header nav {
-        justify-content: center;
-        text-align: center;
-    }
+    header h1 { font-size: 1rem; }
+    .carrito-boton { padding: 0.4rem 0.55rem; font-size: 0.75rem; }
 }
 
 @media (min-width: 960px) {
@@ -113,7 +112,8 @@ header nav ul {
     header nav ul {
         order: 0;
         width: auto;
-        gap: 1.75rem;
+        flex: 1;
+        gap: 0.5rem 1.25rem;
     }
 }
 

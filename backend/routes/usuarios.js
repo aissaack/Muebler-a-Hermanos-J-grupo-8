@@ -2,6 +2,8 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
+const Product = require('../models/Product');
+const mongoose = require('mongoose');
 const { verificarToken } = require('../middleware/auth');
 
 const router = express.Router();
@@ -57,6 +59,38 @@ router.get('/perfil', verificarToken, async (req, res) => {
         throw error;
     }
     res.json(datosPublicos(usuario));
+});
+
+const errorConEstado = (mensaje, status) => {
+    const error = new Error(mensaje);
+    error.status = status;
+    return error;
+};
+
+router.get('/favoritos', verificarToken, async (req, res) => {
+    const usuario = await Usuario.findById(req.usuario.id)
+        .select('favoritos')
+        .populate({ path: 'favoritos', select: 'nombre precio imagenUrl stock categoria',
+            populate: { path: 'categoria', select: 'nombre' } });
+    if (!usuario) throw errorConEstado('Sesión no válida', 401);
+    res.json(usuario.favoritos.filter(Boolean));
+});
+
+router.put('/favoritos/:id', verificarToken, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) throw errorConEstado('Id de producto inválido', 400);
+    if (!(await Product.exists({ _id: req.params.id }))) throw errorConEstado('Producto no encontrado', 404);
+    const usuario = await Usuario.findByIdAndUpdate(req.usuario.id,
+        { $addToSet: { favoritos: req.params.id } }, { returnDocument: 'after', runValidators: true });
+    if (!usuario) throw errorConEstado('Sesión no válida', 401);
+    res.json({ guardado: true });
+});
+
+router.delete('/favoritos/:id', verificarToken, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) throw errorConEstado('Id de producto inválido', 400);
+    const usuario = await Usuario.findByIdAndUpdate(req.usuario.id,
+        { $pull: { favoritos: req.params.id } }, { returnDocument: 'after', runValidators: true });
+    if (!usuario) throw errorConEstado('Sesión no válida', 401);
+    res.json({ guardado: false });
 });
 
 module.exports = router;

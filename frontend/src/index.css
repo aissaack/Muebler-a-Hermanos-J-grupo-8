@@ -14,3 +14,4 @@
 @import "./styles/catalogo.css";    /* filtro, grilla y tarjetas de productos */
 @import "./styles/detalle.css";     /* detalle de producto */
 @import "./styles/carrito.css";     /* página del carrito */
+@import "./styles/cuenta.css";      /* perfil e historial de pedidos */

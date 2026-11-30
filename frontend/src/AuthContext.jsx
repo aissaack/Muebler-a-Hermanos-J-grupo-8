@@ -75,7 +75,7 @@ export function AuthProvider({ children }) {
   }, [token, cerrarSesion]);
 
   // Hace una petición agregando el token. Se usa para las rutas que piden sesión.
-  const fetchAutenticado = async (url, opciones = {}) => {
+  const fetchAutenticado = useCallback(async (url, opciones = {}) => {
     const headers = new Headers(opciones.headers);
     if (token) headers.set('Authorization', `Bearer ${token}`);
     const respuesta = await fetch(url, { ...opciones, headers });
@@ -83,7 +83,7 @@ export function AuthProvider({ children }) {
     // El "&& token" evita marcar "vencida" cuando un visitante sin sesión recibe un 401.
     if (respuesta.status === 401 && token) cerrarSesion(true);
     return respuesta;
-  };
+  }, [token, cerrarSesion]);
 
   // NUEVO: "sesionVencida" se agrega a los valores que comparte el contexto.
   return <AuthContext.Provider value={{ usuario, cargando, sesionVencida, iniciarSesion, cerrarSesion, fetchAutenticado }}>{children}</AuthContext.Provider>;

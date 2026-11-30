@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
+import { useCarrito } from '../context/CarritoContext';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
 // ProductDetail obtiene el ID de la URL y consulta el producto correspondiente.
-// Recibe onAgregar (desde App) para sumar el producto al carrito.
-function ProductDetail({ onAgregar }) {
+function ProductDetail() {
   const { usuario, fetchAutenticado } = useAuth();
+  const { agregarAlCarrito, intento } = useCarrito();
   // Extrae el parámetro definido en la ruta /productos/:id (es el _id del producto).
   const { id } = useParams();
 
@@ -117,7 +118,7 @@ function ProductDetail({ onAgregar }) {
         )}
 
         <div className="detalle-acciones">
-          <button className="boton" onClick={() => onAgregar(producto)}>
+          <button className="boton" onClick={() => agregarAlCarrito(producto)} disabled={Boolean(intento)}>
             Agregar al carrito
           </button>
 
@@ -133,6 +134,8 @@ function ProductDetail({ onAgregar }) {
             </>
           )}
         </div>
+
+        {intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
 
         {errorEliminar && <p role="alert">Error: {errorEliminar}</p>}
 
