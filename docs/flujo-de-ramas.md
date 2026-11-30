@@ -57,3 +57,4 @@ Las siguientes ramas estaban integradas en el historial de `develop` y fueron el
 - `feature/carrito-compra` fue integrada en `feature/carrito-pedidos` y eliminada del remoto; no existía una rama local con ese nombre. Su último commit integrado fue `2f92ee7`; la integración de `feature/carrito-pedidos` en `develop` sigue pendiente.
 - `feature/react-perfil-rutas` fue integrada en `feature/carrito-pedidos` y eliminada del remoto; no existía una rama local con ese nombre. Su último commit integrado fue `49111c7`; la integración de `feature/carrito-pedidos` en `develop` sigue pendiente.
 - `docs/readme-sprint-7-8` fue integrada en `develop` y eliminada localmente y en el remoto. Su último commit integrado fue `aae0aa9`.
+- `fix/seed-categoria-otros` fue integrada en `develop` y eliminada localmente y en el remoto. Su último commit integrado fue `e7755c3`.
