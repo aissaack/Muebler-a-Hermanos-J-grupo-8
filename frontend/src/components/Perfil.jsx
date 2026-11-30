@@ -25,7 +25,7 @@ export default function Perfil() {
       </dl>
 
       <div className="perfil-acciones">
-        <Link className="boton boton-secundario" to="/mis-pedidos">Ver mis pedidos</Link>
+        {usuario.rol !== 'admin' && <Link className="boton boton-secundario" to="/mis-pedidos">Ver mis pedidos</Link>}
         <button className="boton" onClick={salir}>Cerrar sesión</button>
       </div>
     </section>

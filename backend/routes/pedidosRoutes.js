@@ -108,6 +108,9 @@ router.post('/', verificarToken, async (req, res) => {
     'CLAVE_REUTILIZADA'
     );
     }
+    if (req.usuario.rol === 'admin') {
+        throw crearErrorHttp(403, 'Los administradores no pueden realizar compras');
+    }
 
     //Ejecutar validación de catalogo, precios, stock y guardado en una transaccion
     const session = await mongoose.startSession();

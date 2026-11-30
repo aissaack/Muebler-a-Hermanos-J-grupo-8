@@ -74,6 +74,8 @@ function Carrito() {
 
   useEffect(() => { consultar(); }, [consultar]);
 
+  if (cargando) return <p>Verificando sesión...</p>;
+  if (usuario?.rol === 'admin') return <p role="status">Las cuentas administradoras no pueden realizar compras.</p>;
   if (mensaje) return <p className="mensaje-exito" role="status">{mensaje}</p>;
   if (items.length === 0) return <section className="carrito-vacio"><h2>Tu carrito</h2><p>El carrito está vacío.</p><Link className="boton" to="/productos">Ver productos</Link></section>;
 

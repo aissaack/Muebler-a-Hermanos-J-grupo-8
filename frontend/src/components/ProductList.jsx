@@ -153,6 +153,7 @@ function ProductList() {
             categoria={producto.categoria?.nombre}
             onAgregar={() => agregarAlCarrito(producto)}
             bloqueado={Boolean(intento)}
+            puedeComprar={!cargando && usuario?.rol !== 'admin'}
             favorito={favoritos.some((item) => item._id === producto._id)}
             onFavorito={() => cambiarFavorito(producto)}
             favoritoPendiente={Boolean(pendiente) || (Boolean(usuario) && (cargandoFavoritos || Boolean(errorFavoritos)))}
@@ -196,7 +197,7 @@ function ProductList() {
         </div>
       </div>
 
-      {intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
+      {!cargando && usuario?.rol !== 'admin' && intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
       {errorFavoritos && <p role="alert">{errorFavoritos} <button type="button" onClick={() => setReintento((n) => n + 1)}>Reintentar</button></p>}
       {contenido}
     </section>

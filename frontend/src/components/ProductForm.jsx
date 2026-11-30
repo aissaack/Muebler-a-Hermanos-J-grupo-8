@@ -11,6 +11,7 @@ const FORM_VACIO = {
   precio: '',
   stock: '',
   imagenUrl: '',
+  categoria: '',
 };
 
 // ProductForm sirve para crear (/admin/crear-producto)
@@ -26,6 +27,19 @@ function ProductForm() {
   const [errorCarga, setErrorCarga] = useState(null);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [categorias, setCategorias] = useState([]);
+  const [categoriasCargando, setCategoriasCargando] = useState(true);
+  const [errorCategorias, setErrorCategorias] = useState('');
+
+  useEffect(() => {
+    let activo = true;
+    fetch(`${API_URL}/api/categorias`)
+      .then((res) => { if (!res.ok) throw new Error(); return res.json(); })
+      .then((data) => { if (!Array.isArray(data)) throw new Error(); if (activo) setCategorias(data.filter((cat) => !/^prueba\s+\d+$/i.test(cat.nombre?.trim() || ''))); })
+      .catch(() => { if (activo) setErrorCategorias('No se pudieron cargar las categorías. Recargá la página para reintentar.'); })
+      .finally(() => { if (activo) setCategoriasCargando(false); });
+    return () => { activo = false; };
+  }, []);
 
   // En modo edición, trae el producto y precarga el formulario con sus datos.
   useEffect(() => {
@@ -46,6 +60,7 @@ function ProductForm() {
           precio: producto.precio ?? '',
           stock: producto.stock ?? '',
           imagenUrl: producto.imagenUrl ?? '',
+          categoria: producto.categoria?._id ?? '',
         })
       )
       .catch((err) => setErrorCarga(err.message))
@@ -143,6 +158,13 @@ function ProductForm() {
           onChange={handleChange}
         />
 
+        <label htmlFor="categoria">Categoría *</label>
+        <select id="categoria" name="categoria" value={form.categoria} onChange={handleChange} required disabled={categoriasCargando || Boolean(errorCategorias)}>
+          <option value="">Seleccioná una categoría</option>
+          {categorias.map((cat) => <option key={cat._id} value={cat._id}>{cat.nombre}</option>)}
+        </select>
+        {errorCategorias && <p role="alert">{errorCategorias}</p>}
+
         <label htmlFor="precio">Precio *</label>
         <input
           id="precio"
@@ -177,7 +199,7 @@ function ProductForm() {
 
         {error && <p role="alert">Error: {error}</p>}
 
-        <button type="submit" className="boton" disabled={enviando}>
+        <button type="submit" className="boton" disabled={enviando || categoriasCargando || Boolean(errorCategorias)}>
           {enviando ? 'Guardando...' : 'Guardar'}
         </button>
       </form>

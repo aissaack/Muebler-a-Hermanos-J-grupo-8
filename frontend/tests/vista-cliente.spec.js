@@ -122,3 +122,44 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test('administración sin carrito y selección de categoría al crear o editar', async ({ page }) => {
+  const admin = { ...cuentas[0], rol: 'admin' };
+  const enviado = [];
+  await page.addInitScript(({ valor, producto }) => {
+    sessionStorage.setItem('muebleria_token', valor);
+    sessionStorage.setItem('muebleria_carrito', JSON.stringify({ items: [producto], intento: null }));
+  }, { valor: token(admin), producto: silla });
+  await page.route('**/api/**', async (route) => {
+    const req = route.request(); const ruta = new URL(req.url()).pathname;
+    if (ruta === '/api/usuarios/perfil') return route.fulfill({ json: admin });
+    if (ruta === '/api/usuarios/favoritos') return route.fulfill({ json: [] });
+    if (ruta === '/api/categorias') return route.fulfill({ json: [silla.categoria, { _id: 'otros', nombre: 'Otros' }] });
+    if (ruta === '/api/productos' && req.method() === 'GET') return route.fulfill({ json: [silla] });
+    if (ruta === `/api/productos/${silla._id}` && req.method() === 'GET') return route.fulfill({ json: silla });
+    if (req.method() === 'POST' || req.method() === 'PUT') { enviado.push(req.postDataJSON()); return route.fulfill({ status: 201, json: { ...silla, ...req.postDataJSON() } }); }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/productos');
+  await expect(page.getByText(silla.nombre)).toBeVisible();
+  await expect(page.getByRole('link', { name: /carrito/i })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Agregar al carrito' })).toHaveCount(0);
+  await page.goto(`/productos/${silla._id}`);
+  await expect(page.getByRole('button', { name: 'Agregar al carrito' })).toHaveCount(0);
+  await page.goto('/carrito');
+  await expect(page.getByText('Las cuentas administradoras no pueden realizar compras.')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('muebleria_carrito')).items.length)).toBe(1);
+  await page.goto('/admin/crear-producto');
+  await page.getByLabel('Nombre').fill('Producto nuevo');
+  await page.getByLabel('Precio').fill('100');
+  await page.getByLabel('Categoría').selectOption('otros');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect.poll(() => enviado.length).toBe(1);
+  expect(enviado[0].categoria).toBe('otros');
+  await page.goto(`/admin/editar-producto/${silla._id}`);
+  await expect(page.getByLabel('Categoría')).toHaveValue('sillas');
+  await page.getByLabel('Categoría').selectOption('otros');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect.poll(() => enviado.length).toBe(2);
+  expect(enviado[1].categoria).toBe('otros');
+});

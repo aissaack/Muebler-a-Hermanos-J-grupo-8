@@ -90,7 +90,7 @@ router.post('/', verificarToken, soloAdmin, async (req, res, next) => {
     }
 
     try {
-        if (categoria !== undefined && (!mongoose.isValidObjectId(categoria) || !(await Categoria.exists({ _id: categoria })))) {
+        if (!categoria || !mongoose.isValidObjectId(categoria) || !(await Categoria.exists({ _id: categoria }))) {
             const error = new Error('La categoría no existe');
             error.status = 400;
             return next(error);
@@ -153,7 +153,7 @@ router.put('/:id', verificarToken, soloAdmin, async (req, res, next) => {
     }
 
     try {
-        if (categoria !== undefined && (!mongoose.isValidObjectId(categoria) || !(await Categoria.exists({ _id: categoria })))) {
+        if (!categoria || !mongoose.isValidObjectId(categoria) || !(await Categoria.exists({ _id: categoria }))) {
             const error = new Error('La categoría no existe');
             error.status = 400;
             return next(error);

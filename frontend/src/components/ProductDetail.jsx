@@ -7,7 +7,7 @@ const API_URL = import.meta.env.VITE_API_URL || '';
 
 // ProductDetail obtiene el ID de la URL y consulta el producto correspondiente.
 function ProductDetail() {
-  const { usuario, fetchAutenticado } = useAuth();
+  const { usuario, cargando, fetchAutenticado } = useAuth();
   const { agregarAlCarrito, intento } = useCarrito();
   // Extrae el parámetro definido en la ruta /productos/:id (es el _id del producto).
   const { id } = useParams();
@@ -118,9 +118,9 @@ function ProductDetail() {
         )}
 
         <div className="detalle-acciones">
-          <button className="boton" onClick={() => agregarAlCarrito(producto)} disabled={Boolean(intento)}>
+          {!cargando && usuario?.rol !== 'admin' && <button className="boton" onClick={() => agregarAlCarrito(producto)} disabled={Boolean(intento)}>
             Agregar al carrito
-          </button>
+          </button>}
 
           {/* Acciones de administración: editar (PUT) y eliminar (DELETE). */}
           {usuario?.rol === 'admin' && (
@@ -135,7 +135,7 @@ function ProductDetail() {
           )}
         </div>
 
-        {intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
+        {!cargando && usuario?.rol !== 'admin' && intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
 
         {errorEliminar && <p role="alert">Error: {errorEliminar}</p>}
 

@@ -6,7 +6,7 @@ import { useCarrito } from '../context/CarritoContext';
 
 // Barra de navegación: permite acceder a las páginas y consultar el carrito.
 function Navbar() {
-  const { usuario, cerrarSesion } = useAuth();
+  const { usuario, cerrarSesion, cargando } = useAuth();
   const { items } = useCarrito();
   // Suma los precios de todos los productos del carrito.
   const total = items.reduce((acc, item) => acc + item.precio, 0);
@@ -36,7 +36,7 @@ function Navbar() {
           {usuario && <li>
             <Link className="link-nav" to="/perfil">Mi perfil</Link>
           </li>}
-          {usuario && <li>
+          {usuario && usuario.rol !== 'admin' && <li>
             <Link className="link-nav" to="/mis-pedidos">Mis pedidos</Link>
           </li>}
           {/* Acceso al formulario de alta de productos (ruta /admin/crear-producto). */}
@@ -64,10 +64,10 @@ function Navbar() {
         </ul>
 
         {/* Muestra la cantidad de productos y el importe total del carrito. */}
-        <Link className="boton carrito-boton" to="/carrito">
+        {!cargando && usuario?.rol !== 'admin' && <Link className="boton carrito-boton" to="/carrito">
           🛒 Carrito ({items.length}) — $
           {total.toLocaleString('es-AR')}
-        </Link>
+        </Link>}
       </nav>
     </header>
   );
