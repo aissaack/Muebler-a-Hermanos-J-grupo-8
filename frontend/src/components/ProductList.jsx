@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from './ProductCard';
+import { useCarrito } from '../context/CarritoContext';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
@@ -18,7 +19,8 @@ const pedirLista = (url, mensajeError) =>
 
 // ProductList consulta la API y muestra una tarjeta por producto.
 // Tiene un filtro por categoría y administra los estados de carga, error y lista vacía.
-function ProductList({ onAgregar }) {
+function ProductList() {
+  const { agregarAlCarrito, intento } = useCarrito();
   // La categoría elegida se guarda en la URL (/productos?categoria=<id>):
   // así el filtro se puede compartir, sobrevive al F5 y funciona con "atrás".
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,7 +85,8 @@ function ProductList({ onAgregar }) {
             precio={producto.precio}
             imagenUrl={producto.imagenUrl}
             categoria={producto.categoria?.nombre}
-            onAgregar={() => onAgregar(producto)}
+            onAgregar={() => agregarAlCarrito(producto)}
+            bloqueado={Boolean(intento)}
           />
         ))}
       </div>
@@ -118,6 +121,7 @@ function ProductList({ onAgregar }) {
         </div>
       </div>
 
+      {intento && <p role="status">Resolvé el pedido pendiente en el carrito antes de agregar productos.</p>}
       {contenido}
     </section>
   );

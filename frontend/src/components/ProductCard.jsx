@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 // ProductCard presenta los datos de un producto.
 // Recibe el identificador, los datos visibles (categoria es el nombre, opcional)
 // y la función del carrito.
-function ProductCard({ id, nombre, precio, imagenUrl, categoria, onAgregar }) {
+function ProductCard({ id, nombre, precio, imagenUrl, categoria, onAgregar, bloqueado }) {
   return (
     <article className="product-card">
       {/* La imagen es opcional al crear un producto: sin imagen se muestra un recuadro. */}
@@ -31,7 +31,7 @@ function ProductCard({ id, nombre, precio, imagenUrl, categoria, onAgregar }) {
           </Link>
 
           {/* El botón conserva la funcionalidad del carrito. */}
-          <button className="boton" onClick={onAgregar}>
+          <button className="boton" onClick={onAgregar} disabled={bloqueado}>
             Agregar al carrito
           </button>
         </div>

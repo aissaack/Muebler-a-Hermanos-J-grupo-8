@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 
 
 // Componentes de React Router para gestionar la navegación.
@@ -21,15 +21,10 @@ import ProductForm from './components/ProductForm';
 import Carrito from './components/Carrito';
 import Home from './components/Home';
 import AuthForm from './components/AuthForm';
-import { useAuth } from './AuthContext';
-
-function SoloAdmin({ children }) {
-  const { usuario, cargando } = useAuth();
-  if (cargando) return <p>Verificando sesión...</p>;
-  if (!usuario) return <Navigate to="/login" replace />;
-  if (usuario.rol !== 'admin') return <p role="alert">No tenés permiso para administrar productos.</p>;
-  return children;
-}
+// NUEVO: componente que protege rutas (reemplaza a SoloAdmin) y las dos páginas protegidas.
+import ProtectedRoute from './components/ProtectedRoute';
+import Perfil from './components/Perfil';
+import MisPedidos from './components/MisPedidos';
 
 
 // Muestra el mensaje de éxito que se envía al redirigir con useNavigate
@@ -68,24 +63,11 @@ function MensajeExito() {
 }
 
 function App() {
-  // Guarda los productos agregados al carrito durante la sesión.
-  const [carrito, setCarrito] = useState([]);
-
-  // Agrega un producto al carrito sin modificar el estado anterior.
-  const agregarAlCarrito = (producto) => {
-    setCarrito((actual) => [...actual, producto]);
-  };
-
-  // Elimina del carrito el producto ubicado en la posición indicada.
-  const eliminarDelCarrito = (indice) => {
-    setCarrito((actual) => actual.filter((_, i) => i !== indice));
-  };
-
   return (
     // BrowserRouter habilita la navegación mediante las URLs del navegador.
     <BrowserRouter>
       {/* La barra de navegación está presente en todas las páginas. */}
-      <Navbar items={carrito} />
+      <Navbar />
 
       <main>
         <MensajeExito />
@@ -100,20 +82,20 @@ function App() {
           {/* Ruta 2: catálogo con todos los productos disponibles. */}
           <Route
             path="/productos"
-            element={<ProductList onAgregar={agregarAlCarrito} />}
+            element={<ProductList />}
           />
 
           {/* Ruta 3: detalle de un producto identificado por su _id. */}
           <Route
             path="/productos/:id"
-            element={<ProductDetail onAgregar={agregarAlCarrito} />}
+            element={<ProductDetail />}
           />
 
           {/* Ruta 4: carrito con los productos seleccionados. */}
           <Route
             path="/carrito"
             element={
-              <Carrito items={carrito} onEliminar={eliminarDelCarrito} />
+              <Carrito />
             }
           />
 
@@ -122,17 +104,21 @@ function App() {
           <Route path="/login" element={<AuthForm key="login" />} />
           <Route path="/registro" element={<AuthForm key="registro" registro />} />
 
-          {/* Ruta 6: alta de producto (POST). */}
-          {/* Ruta 7: edición de producto (PUT), reutiliza el mismo formulario. */}
-          {/* Cada una tiene su key para que, al pasar de editar a crear, el formulario arranque vacío. */}
-          <Route
-            path="/admin/crear-producto"
-            element={<SoloAdmin><ProductForm key="crear" /></SoloAdmin>}
-          />
-          <Route
-            path="/admin/editar-producto/:id"
-            element={<SoloAdmin><ProductForm key="editar" /></SoloAdmin>}
-          />
+          {/* NUEVO: rutas que exigen sesión iniciada (cliente o administrador).
+              Si no hay sesión, ProtectedRoute manda al login. */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/perfil" element={<Perfil />} />
+            <Route path="/mis-pedidos" element={<MisPedidos />} />
+          </Route>
+
+          {/* NUEVO: rutas solo para administradores (antes usaban SoloAdmin).
+              Ruta 6: alta de producto (POST).
+              Ruta 7: edición de producto (PUT), reutiliza el mismo formulario.
+              Cada una tiene su key para que, al pasar de editar a crear, el formulario arranque vacío. */}
+          <Route element={<ProtectedRoute soloAdmin />}>
+            <Route path="/admin/crear-producto" element={<ProductForm key="crear" />} />
+            <Route path="/admin/editar-producto/:id" element={<ProductForm key="editar" />} />
+          </Route>
 
           {/* Si la URL no coincide con ninguna ruta, vuelve al inicio. */}
           <Route path="*" element={<Navigate to="/" replace />} />
